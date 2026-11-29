@@ -32,4 +32,19 @@ public class FileNameFunctions {
         return new File(absolutePath);
     }
 
+    public static String removeExtension(String path) {
+        int extensionStart = path.length();
+
+        for (int i = path.length() - 1; i >= 0; i--) {
+            char c = path.charAt(i);
+
+            if (c == '.') {
+                extensionStart = i;
+            } else if (c == '/' || c == '\\') {
+                break;
+            }
+        }
+
+        return path.substring(0, extensionStart);
+    }
 }

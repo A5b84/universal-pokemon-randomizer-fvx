@@ -92,7 +92,7 @@ public class CliRandomizer {
                 byte[] out = baos.toByteArray();
                 if (saveLog) {
                     try {
-                        FileOutputStream fos = new FileOutputStream(filename + ".log");
+                        FileOutputStream fos = new FileOutputStream(FileNameFunctions.removeExtension(filename) + ".log");
                         fos.write(0xEF);
                         fos.write(0xBB);
                         fos.write(0xBF);
@@ -103,7 +103,7 @@ public class CliRandomizer {
                     }
 
                     RandomizationDataDto dto = RandomizationDataDto.from(romHandler, settings);
-                    new ObjectMapper().writeValue(Path.of(filename + ".json"), dto);
+                    new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
                 }
                 System.out.println("Randomized successfully!");
                 // this is the only successful exit, everything else will return false at the end of the function

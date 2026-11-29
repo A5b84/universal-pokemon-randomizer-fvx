@@ -1428,7 +1428,7 @@ public class RandomizerGUI {
     }
 
     private void saveLogFile(String filename, String fileEnding, byte[] out) throws IOException {
-        FileOutputStream fos = new FileOutputStream(filename + "." + fileEnding);
+        FileOutputStream fos = new FileOutputStream(FileNameFunctions.removeExtension(filename) + "." + fileEnding);
         fos.write(0xEF);
         fos.write(0xBB);
         fos.write(0xBF);
@@ -1438,7 +1438,7 @@ public class RandomizerGUI {
 
     private void saveRandomizationData(String filename, Settings settings) {
         RandomizationDataDto dto = RandomizationDataDto.from(romHandler, settings);
-        new ObjectMapper().writeValue(Path.of(filename + ".json"), dto);
+        new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
     }
 
     private void presetLoader() {
