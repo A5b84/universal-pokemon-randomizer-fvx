@@ -9,7 +9,8 @@ import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 
 plugins {
-    id("io.github.file5.guidesigner") version "1.0.2"
+    // Removed as it tends to cause "ClassFormatError: Duplicate method name "$$$getFont$$$"" errors
+    // id("io.github.file5.guidesigner") version "1.0.2"
     id("de.undercouch.download") version "5.7.0"
 }
 
