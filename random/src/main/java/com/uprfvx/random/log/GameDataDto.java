@@ -15,13 +15,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
-public record RandomizationDataDto(
+public record GameDataDto(
         List<SpeciesDto> species,
         List<SpeciesIdDto> starters,
         List<EncounterAreaDto> encounterAreas) {
 
-    public static RandomizationDataDto from(RomHandler romHandler, Settings settings) {
-        return new RandomizationDataDto(
+    public static GameDataDto from(RomHandler romHandler, Settings settings) {
+        return new GameDataDto(
                 romHandler.getSpecies()
                         .stream()
                         .filter(Objects::nonNull)

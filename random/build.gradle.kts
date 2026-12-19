@@ -26,6 +26,7 @@ dependencies {
 
     // Other dependencies
     implementation("com.formdev:flatlaf:3.7")
+    implementation("info.picocli:picocli:4.7.7")
     implementation("tools.jackson.core:jackson-databind:3.2.4")
 }
 

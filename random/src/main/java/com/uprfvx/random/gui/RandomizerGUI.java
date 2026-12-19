@@ -23,11 +23,12 @@ package com.uprfvx.random.gui;
 /*----------------------------------------------------------------------------*/
 
 import com.uprfvx.random.*;
+import com.uprfvx.random.cli.GameDataCliDumper;
 import com.uprfvx.random.cli.CliRandomizer;
 import com.uprfvx.random.customnames.CustomNamesSet;
 import com.uprfvx.random.customnames.OldCustomNamesImporter;
 import com.uprfvx.random.exceptions.RandomizationException;
-import com.uprfvx.random.log.RandomizationDataDto;
+import com.uprfvx.random.log.GameDataDto;
 import com.uprfvx.random.random.SeedPicker;
 import com.uprfvx.random.updaters.TypeEffectivenessUpdater;
 import com.uprfvx.romio.MiscTweak;
@@ -41,6 +42,7 @@ import com.uprfvx.romio.romhandlers.*;
 import com.uprfvx.romio.romio.ROMFilter;
 import com.uprfvx.romio.romio.RomOpener;
 import filefunctions.FileNameFunctions;
+import picocli.CommandLine;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
@@ -1424,7 +1426,7 @@ public class RandomizerGUI {
 
     private void saveRandomizationInfoFiles(String filename, String logFileExtension, byte[] logs, Settings settings) throws IOException {
         saveLogFile(filename, logFileExtension, logs);
-        saveRandomizationData(filename, settings);
+        saveGameData(filename, settings);
     }
 
     private void saveLogFile(String filename, String fileEnding, byte[] out) throws IOException {
@@ -1436,8 +1438,8 @@ public class RandomizerGUI {
         fos.close();
     }
 
-    private void saveRandomizationData(String filename, Settings settings) {
-        RandomizationDataDto dto = RandomizationDataDto.from(romHandler, settings);
+    private void saveGameData(String filename, Settings settings) {
+        GameDataDto dto = GameDataDto.from(romHandler, settings);
         new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
     }
 
@@ -4193,12 +4195,23 @@ public class RandomizerGUI {
 
         String firstCliArg = args.length > 0 ? args[0] : "";
         // invoke as CLI program
-        if (firstCliArg.equals("cli")) {
+        switch (firstCliArg) {
+        case GameDataCliDumper.VERB: {
+            String[] commandArgs = Arrays.copyOfRange(args, 1, args.length);
+            int exitCode = new CommandLine(new GameDataCliDumper()).execute(commandArgs);
+            System.exit(exitCode);
+            break;
+        }
+
+        case "cli": {
             // snip the "cli" flag arg off the args array and invoke command
             String[] commandArgs = Arrays.copyOfRange(args, 1, args.length);
             int exitCode = CliRandomizer.invoke(commandArgs);
             System.exit(exitCode);
-        } else {
+            break;
+        }
+
+        default:
             launcherInput = firstCliArg;
             if (launcherInput.equals("please-use-the-launcher")) usedLauncher = true;
             SwingUtilities.invokeLater(() -> {

@@ -2,9 +2,8 @@ package com.uprfvx.random.cli;
 
 import com.uprfvx.random.GameRandomizer;
 import com.uprfvx.random.Settings;
-import com.uprfvx.random.customnames.CustomNamesSet;
 import com.uprfvx.random.gui.CPGSelection;
-import com.uprfvx.random.log.RandomizationDataDto;
+import com.uprfvx.random.log.GameDataDto;
 import com.uprfvx.random.random.SeedPicker;
 import com.uprfvx.romio.gamedata.PlayerCharacterType;
 import com.uprfvx.romio.graphics.packs.CustomPlayerGraphics;
@@ -102,7 +101,7 @@ public class CliRandomizer {
                         printWarning("Could not write log.");
                     }
 
-                    RandomizationDataDto dto = RandomizationDataDto.from(romHandler, settings);
+                    GameDataDto dto = GameDataDto.from(romHandler, settings);
                     new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
                 }
                 System.out.println("Randomized successfully!");
