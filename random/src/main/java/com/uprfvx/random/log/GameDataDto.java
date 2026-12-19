@@ -125,7 +125,7 @@ public record GameDataDto(
                     area.stream().map(EncounterDto::from).toList());
         }
 
-        public record EncounterDto(SpeciesIdDto species, int minLevel, int maxLevel) {
+        public record EncounterDto(SpeciesIdDto species, int minLevel, int maxLevel, Integer weight) {
 
             public static EncounterDto from(Encounter encounter) {
                 int minLevel = encounter.getLevel();
@@ -133,7 +133,8 @@ public record GameDataDto(
                 return new EncounterDto(
                         SpeciesIdDto.from(encounter.getSpecies()),
                         minLevel,
-                        maxLevel == 0 ? minLevel : maxLevel);
+                        maxLevel == 0 ? minLevel : maxLevel,
+                        encounter.getWeight());
             }
         }
     }

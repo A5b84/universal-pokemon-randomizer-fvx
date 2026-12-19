@@ -846,7 +846,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         for (int i = 0; i < 7; i++) {
             int rate = entry[startOffset + i] & 0xFF;
             if (rate != 0) {
-                List<Encounter> encounters = readEncounters(entry, startOffset + offset, amounts[i]);
+                List<Encounter> encounters = readEncounters(entry, startOffset + offset, amounts[i], Gen5Constants.encounterWeightsByType[i]);
                 EncounterArea area = new EncounterArea(encounters);
                 area.setRate(rate);
                 area.setIdentifiers(mapName + " " + Gen5Constants.encounterTypeNames[i], idx,
@@ -858,7 +858,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
 
     }
 
-    private List<Encounter> readEncounters(byte[] data, int offset, int number) {
+    private List<Encounter> readEncounters(byte[] data, int offset, int number, int[] weights) {
         List<Encounter> encounters = new ArrayList<>();
         for (int i = 0; i < number; i++) {
             int speciesID = readWord(data, offset + i * 4) & 0x7FF;
@@ -874,6 +874,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 forme = 0;
             }
             Encounter enc = new Encounter(pk, level);
+            enc.setWeight(weights[i]);
             SpeciesHolder sh = enc.getSpeciesHolder();
             sh.setAltFormeAllowed();
             sh.setFormeNumber(forme);

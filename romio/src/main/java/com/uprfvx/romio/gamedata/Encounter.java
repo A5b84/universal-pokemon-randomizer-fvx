@@ -33,6 +33,8 @@ public class Encounter {
     private int level;
     private int maxLevel;
 
+    private Integer weight;
+
     // Used only for Gen 7's SOS mechanic
     private boolean isSOS;
     private SOSType sosType;
@@ -78,6 +80,14 @@ public class Encounter {
 
     public void setMaxLevel(int maxLevel) {
         this.maxLevel = maxLevel;
+    }
+
+    public Integer getWeight() {
+        return weight;
+    }
+
+    public void setWeight(Integer weight) {
+        this.weight = weight;
     }
 
     public boolean isSOS() {

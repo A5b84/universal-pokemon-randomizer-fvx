@@ -90,6 +90,24 @@ public class Gen5Constants {
             EncounterType.AMBUSH //Fishing spots
     };
 
+
+    // https://github.com/fuddlesworth/pokebw2/blob/0d9be105b563c48dbff260a1e8d2e127f91ae35b/src/field/encounter/encounter_pokemon_set.c#L515-L557
+    // https://github.com/fuddlesworth/pokebw2/blob/0d9be105b563c48dbff260a1e8d2e127f91ae35b/src/field/encounter/encounter_pokemon_set.c#L642
+    // https://github.com/fuddlesworth/pokebw2/blob/0d9be105b563c48dbff260a1e8d2e127f91ae35b/src/field/encounter/encounter_pokemon_set.c#L62-L97
+    private static final int[] grassEncounterWeights = { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 };
+    private static final int[] surfingEncounterWeights = { 60, 30, 5, 4, 1 };
+    private static final int[] fishingEncounterWeights = { 40, 40, 15, 4, 1 };
+
+    public static final int[][] encounterWeightsByType = {
+            grassEncounterWeights,
+            grassEncounterWeights,
+            grassEncounterWeights,
+            surfingEncounterWeights,
+            surfingEncounterWeights,
+            fishingEncounterWeights,
+            fishingEncounterWeights,
+    };
+
     public static final int[] habitatClassificationOfEachType = { 0, 0, 0, 1, 1, 2, 2 };
 
     public static final int bw2Route4AreaIndex = 40, bw2VictoryRoadAreaIndex = 76, bw2ReversalMountainAreaIndex = 73;
