@@ -173,9 +173,9 @@ public class RandomizationLogger {
     }
 
     private String getCommitInformation() {
-        Optional<String> hash = GitUtil.getCurrentCommitHash();
+        Optional<String> hash = GitUtil.getCurrentCommitHash(true);
         if (hash.isPresent()) {
-            String commitInformation = hash.get().substring(0, 7);
+            String commitInformation = hash.get();
 
             if (GitUtil.hasUncommittedChanges()) {
                 commitInformation += '*';

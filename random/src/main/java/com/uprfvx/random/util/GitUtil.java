@@ -2,6 +2,9 @@ package com.uprfvx.random.util;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -12,9 +15,15 @@ public class GitUtil {
 
     private GitUtil() {}
 
-    public static Optional<String> getCurrentCommitHash() {
+    public static Optional<String> getCurrentCommitHash(boolean shortRef) {
         try {
-            return Optional.of(executeGitCommand("rev-parse", "HEAD").trim());
+            List<String> arguments = new ArrayList<>(3);
+            arguments.add("rev-parse");
+            if (shortRef) {
+                arguments.add("--short");
+            }
+            arguments.add("HEAD");
+            return Optional.of(executeGitCommand(arguments).trim());
         } catch (InterruptedException | IOException | ExecutionException | TimeoutException e) {
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
@@ -32,9 +41,14 @@ public class GitUtil {
 
     private static String executeGitCommand(String... arguments)
             throws IOException, InterruptedException, ExecutionException, TimeoutException {
-        String[] command = new String[arguments.length + 1];
-        command[0] = "git";
-        System.arraycopy(arguments, 0, command, 1, arguments.length);
+        return executeGitCommand(Arrays.asList(arguments));
+    }
+
+    private static String executeGitCommand(List<String> arguments)
+            throws IOException, InterruptedException, ExecutionException, TimeoutException {
+        List<String> command = new ArrayList<>(arguments.size() + 1);
+        command.add("git");
+        command.addAll(arguments);
         Process process = new ProcessBuilder(command).start();
         CompletableFuture<String> outputFuture =
                 CompletableFuture.supplyAsync(() -> {

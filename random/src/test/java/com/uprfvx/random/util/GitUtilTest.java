@@ -9,7 +9,7 @@ public class GitUtilTest {
 
     @Test
     public void testGetCurrentCommitHash() {
-        GitUtil.getCurrentCommitHash()
+        GitUtil.getCurrentCommitHash(true)
                 .ifPresent(hash ->
                         assertTrue(
                                 hash.matches("[0-9a-f]+"),
