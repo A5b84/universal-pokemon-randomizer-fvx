@@ -32,9 +32,9 @@ import filefunctions.FileFunctions;
 import filefunctions.IOFunctions;
 
 import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -396,7 +396,7 @@ public class Settings {
         out.write(buf.array());
     }
 
-    public static Settings readFromFileFormat(FileInputStream in) throws IOException, UnsupportedOperationException {
+    public static Settings readFromFileFormat(InputStream in) throws IOException, UnsupportedOperationException {
         byte[] versionBytes = new byte[4];
         byte[] lengthBytes = new byte[4];
         int nread = in.read(versionBytes);

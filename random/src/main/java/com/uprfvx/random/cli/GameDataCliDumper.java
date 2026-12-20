@@ -10,11 +10,16 @@ import picocli.CommandLine.Option;
 
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
 
 @SuppressWarnings("JavaPrintToLogpoint")
-@Command(name = "UPR-FVX.jar " + GameDataCliDumper.VERB, description = "Saves game data from a Pokémon ROM.")
+@Command(
+        name = "UPR-FVX.jar " + GameDataCliDumper.VERB,
+        description = "Saves game data from a Pokémon ROM.")
 public class GameDataCliDumper implements Callable<Integer> {
 
     public static final String VERB = "dump";
@@ -25,6 +30,9 @@ public class GameDataCliDumper implements Callable<Integer> {
     @Option(names = "-o", required = true, description = "Path where the game data is written.")
     private Path outputPath;
 
+    @Option(names = "-s", description = "Path to settings file used during randomization.")
+    private Path settingsPath;
+
     @Option(
             names = {"-h", "--help"},
             usageHelp = true,
@@ -34,6 +42,7 @@ public class GameDataCliDumper implements Callable<Integer> {
 
     @Override
     public Integer call() {
+        Settings settings = createSettings();
         RomOpener.Results results = new RomOpener().openRomFile(inputPath.toFile());
 
         if (!results.wasOpeningSuccessful()) {
@@ -43,9 +52,22 @@ public class GameDataCliDumper implements Callable<Integer> {
         }
 
         RomHandler romHandler = results.getRomHandler();
-        GameDataDto gameData = GameDataDto.from(romHandler, new Settings());
+        GameDataDto gameData = GameDataDto.from(romHandler, settings);
         new ObjectMapper().writeValue(outputPath, gameData);
         IO.println("Succesfully saved data to " + outputPath);
         return 0;
+    }
+
+    private Settings createSettings() {
+        if (settingsPath != null) {
+            try (InputStream stream = Files.newInputStream(settingsPath)) {
+                return Settings.readFromFileFormat(stream);
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to read settings", e);
+            }
+        } else {
+            System.err.println("No settings specified, using default settings.");
+            return new Settings();
+        }
     }
 }
