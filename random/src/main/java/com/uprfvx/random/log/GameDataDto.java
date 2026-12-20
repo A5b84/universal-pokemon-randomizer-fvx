@@ -8,6 +8,7 @@ import com.uprfvx.romio.gamedata.EncounterType;
 import com.uprfvx.romio.gamedata.Item;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.gamedata.Type;
+import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.romhandlers.RomHandler;
 
 import java.util.ArrayList;
@@ -22,8 +23,7 @@ public record GameDataDto(
 
     public static GameDataDto from(RomHandler romHandler, Settings settings) {
         return new GameDataDto(
-                romHandler.getSpecies()
-                        .stream()
+                romHandler.getSpecies().stream()
                         .filter(Objects::nonNull)
                         .map(species -> SpeciesDto.from(species, romHandler))
                         .toList(),
@@ -32,18 +32,22 @@ public record GameDataDto(
     }
 
     public record SpeciesDto(
-            String name,
             int number,
+            String name,
             List<Type> types,
+            BaseStatsDto baseStats,
             List<String> abilities,
+            int catchRate,
             List<HeldItemDto> heldItems) {
 
         public static SpeciesDto from(Species species, RomHandler romHandler) {
             return new SpeciesDto(
-                    species.getName(),
                     species.getNumber(),
+                    species.getName(),
                     getTypes(species),
+                    BaseStatsDto.from(species.getBaseStats()),
                     getAbilities(species, romHandler),
+                    species.getCatchRate(),
                     getHeldItems(species));
         }
 
@@ -74,7 +78,8 @@ public record GameDataDto(
             return items;
         }
 
-        private static void addIfNotNull(Item item, HeldItemDto.Rarity rarity, List<HeldItemDto> items) {
+        private static void addIfNotNull(
+                Item item, HeldItemDto.Rarity rarity, List<HeldItemDto> items) {
             if (item != null) {
                 items.add(new HeldItemDto(item.getName(), rarity));
             }
@@ -90,17 +95,33 @@ public record GameDataDto(
         }
     }
 
+    public record BaseStatsDto(
+            int hp, int attack, int defense, int specialAttack, int specialDefense, int speed) {
+        public static BaseStatsDto from(BaseStats baseStats) {
+            return new BaseStatsDto(
+                    baseStats.getHp(),
+                    baseStats.getAttack(),
+                    baseStats.getDefense(),
+                    baseStats.getSpatk(),
+                    baseStats.getSpdef(),
+                    baseStats.getSpeed());
+        }
+    }
+
     public record SpeciesIdDto(String name, int number) {
         public static SpeciesIdDto from(Species species) {
             return new SpeciesIdDto(species.getFullName(), species.getNumber());
         }
     }
 
-    public record EncounterAreaDto(String name, int number, int rate, List<EncounterDto> encounters) {
+    public record EncounterAreaDto(
+            String name, int number, int rate, List<EncounterDto> encounters) {
 
         public static List<EncounterAreaDto> from(RomHandler romHandler, Settings settings) {
-            boolean useTimeBasedEncounters = settings.isUseTimeBasedEncounters() ||
-                    (!settings.isRandomizeWildPokemon() && settings.isWildLevelsModified());
+            boolean useTimeBasedEncounters =
+                    settings.isUseTimeBasedEncounters()
+                            || (!settings.isRandomizeWildPokemon()
+                                    && settings.isWildLevelsModified());
             List<EncounterArea> areas = romHandler.getSortedEncounters(useTimeBasedEncounters);
             List<EncounterAreaDto> areaDtos = new ArrayList<>(areas.size());
             int number = 0;
@@ -125,7 +146,8 @@ public record GameDataDto(
                     area.stream().map(EncounterDto::from).toList());
         }
 
-        public record EncounterDto(SpeciesIdDto species, int minLevel, int maxLevel, Integer weight) {
+        public record EncounterDto(
+                SpeciesIdDto species, int minLevel, int maxLevel, Integer weight) {
 
             public static EncounterDto from(Encounter encounter) {
                 int minLevel = encounter.getLevel();
