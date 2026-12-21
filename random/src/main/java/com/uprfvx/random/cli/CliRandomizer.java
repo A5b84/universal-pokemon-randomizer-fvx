@@ -13,7 +13,6 @@ import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
 import filefunctions.FileNameFunctions;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.*;
 import java.nio.file.Path;
@@ -102,7 +101,7 @@ public class CliRandomizer {
                     }
 
                     GameDataDto dto = GameDataDto.from(romHandler, settings);
-                    new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
+                    GameDataDto.OBJECT_MAPPER.writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
                 }
                 System.out.println("Randomized successfully!");
                 // this is the only successful exit, everything else will return false at the end of the function

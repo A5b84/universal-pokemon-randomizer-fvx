@@ -43,7 +43,6 @@ import com.uprfvx.romio.romio.ROMFilter;
 import com.uprfvx.romio.romio.RomOpener;
 import filefunctions.FileNameFunctions;
 import picocli.CommandLine;
-import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -1440,7 +1439,7 @@ public class RandomizerGUI {
 
     private void saveGameData(String filename, Settings settings) {
         GameDataDto dto = GameDataDto.from(romHandler, settings);
-        new ObjectMapper().writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
+        GameDataDto.OBJECT_MAPPER.writeValue(Path.of(FileNameFunctions.removeExtension(filename) + ".json"), dto);
     }
 
     private void presetLoader() {

@@ -5,10 +5,11 @@ import com.uprfvx.random.log.GameDataDto;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
-
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +21,7 @@ import java.util.concurrent.Callable;
 @Command(
         name = "UPR-FVX.jar " + GameDataCliDumper.VERB,
         description = "Saves game data from a Pokémon ROM.")
+@NullMarked
 public class GameDataCliDumper implements Callable<Integer> {
 
     public static final String VERB = "dump";
@@ -31,6 +33,7 @@ public class GameDataCliDumper implements Callable<Integer> {
     private Path outputPath;
 
     @Option(names = "-s", description = "Path to settings file used during randomization.")
+    @Nullable
     private Path settingsPath;
 
     @Option(
@@ -53,7 +56,7 @@ public class GameDataCliDumper implements Callable<Integer> {
 
         RomHandler romHandler = results.getRomHandler();
         GameDataDto gameData = GameDataDto.from(romHandler, settings);
-        new ObjectMapper().writeValue(outputPath, gameData);
+        GameDataDto.OBJECT_MAPPER.writeValue(outputPath, gameData);
         IO.println("Succesfully saved data to " + outputPath);
         return 0;
     }

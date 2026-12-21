@@ -1,5 +1,6 @@
 package com.uprfvx.random.log;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.uprfvx.random.Settings;
 import com.uprfvx.romio.constants.AbilityIDs;
 import com.uprfvx.romio.gamedata.Encounter;
@@ -11,15 +12,28 @@ import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.romhandlers.RomHandler;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
+@NullMarked
 public record GameDataDto(
         List<SpeciesDto> species,
         List<SpeciesIdDto> starters,
         List<EncounterAreaDto> encounterAreas) {
+
+    public static final ObjectMapper OBJECT_MAPPER =
+            JsonMapper.builder()
+                    .changeDefaultPropertyInclusion(
+                            value -> value.withValueInclusion(JsonInclude.Include.NON_NULL))
+                    .build();
 
     public static GameDataDto from(RomHandler romHandler, Settings settings) {
         return new GameDataDto(
@@ -79,7 +93,7 @@ public record GameDataDto(
         }
 
         private static void addIfNotNull(
-                Item item, HeldItemDto.Rarity rarity, List<HeldItemDto> items) {
+                @Nullable Item item, HeldItemDto.Rarity rarity, List<HeldItemDto> items) {
             if (item != null) {
                 items.add(new HeldItemDto(item.getName(), rarity));
             }
@@ -108,14 +122,14 @@ public record GameDataDto(
         }
     }
 
-    public record SpeciesIdDto(String name, int number) {
+    public record SpeciesIdDto(int number, @Nullable String forme) {
         public static SpeciesIdDto from(Species species) {
-            return new SpeciesIdDto(species.getFullName(), species.getNumber());
+            String forme = species.getFormeSuffix();
+            return new SpeciesIdDto(species.getBaseNumber(), forme.isEmpty() ? null : forme);
         }
     }
 
-    public record EncounterAreaDto(
-            String name, int number, int rate, List<EncounterDto> encounters) {
+    public record EncounterAreaDto(String name, int number, List<EncounterDto> encounters) {
 
         public static List<EncounterAreaDto> from(RomHandler romHandler, Settings settings) {
             boolean useTimeBasedEncounters =
@@ -140,10 +154,7 @@ public record GameDataDto(
 
         public static EncounterAreaDto from(EncounterArea area, int number) {
             return new EncounterAreaDto(
-                    area.getDisplayName(),
-                    number,
-                    area.getRate(),
-                    area.stream().map(EncounterDto::from).toList());
+                    area.getDisplayName(), number, area.stream().map(EncounterDto::from).toList());
         }
 
         public record EncounterDto(
