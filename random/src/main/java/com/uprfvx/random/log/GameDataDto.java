@@ -25,6 +25,7 @@ import java.util.stream.IntStream;
 
 @NullMarked
 public record GameDataDto(
+        GameMetadataDto metadata,
         List<SpeciesDto> species,
         List<SpeciesIdDto> starters,
         List<EncounterAreaDto> encounterAreas) {
@@ -37,12 +38,19 @@ public record GameDataDto(
 
     public static GameDataDto from(RomHandler romHandler, Settings settings) {
         return new GameDataDto(
+                GameMetadataDto.from(romHandler),
                 romHandler.getSpecies().stream()
                         .filter(Objects::nonNull)
                         .map(species -> SpeciesDto.from(species, romHandler))
                         .toList(),
                 romHandler.getStarters().stream().map(SpeciesIdDto::from).toList(),
                 EncounterAreaDto.from(romHandler, settings));
+    }
+
+    public record GameMetadataDto(String name, int generation) {
+        public static GameMetadataDto from(RomHandler romHandler) {
+            return new GameMetadataDto(romHandler.getROMName(), romHandler.generationOfPokemon());
+        }
     }
 
     public record SpeciesDto(
