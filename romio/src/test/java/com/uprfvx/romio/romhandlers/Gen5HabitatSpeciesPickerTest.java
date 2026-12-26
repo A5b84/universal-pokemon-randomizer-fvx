@@ -42,7 +42,7 @@ public class Gen5HabitatSpeciesPickerTest {
     }
 
     @Test
-    public void respectsMaxSpeciesPeHabitatTypeWithMultiHabitatTypeSpecies() {
+    public void respectsMaxSpeciesPeHabitatClassificationWithMultiHabitatClassificationSpecies() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, 2);
 
         picker.add(SPECIES[0], 0, 0, 1);
@@ -60,7 +60,7 @@ public class Gen5HabitatSpeciesPickerTest {
     }
 
     @Test
-    public void picksAtLeastOneSpeciesPerHabitatType() {
+    public void picksAtLeastOneSpeciesPerHabitatClassification() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(3, 20);
         picker.add(SPECIES[0], 0, 0, 2);
         picker.add(SPECIES[1], 0, 0, 3);

@@ -1314,11 +1314,11 @@ public class Gen5Constants {
     }).collect(Collectors.toMap(kv -> kv[0], kv -> kv[1]));
 
     public static final int seasonCount = 4;
-    public static final int habitatTypeCount = 3;
+    public static final int habitatClassificationCount = 3;
     /**
-     * Number of (season, habitat type) pair per habitat.
+     * Number of (season, habitat classification) pair per habitat.
      */
-    public static final int locationsPerHabitat = seasonCount * habitatTypeCount;
+    public static final int locationsPerHabitat = seasonCount * habitatClassificationCount;
     public static final int maxSpeciesPerHabitat = 30;
     public static final int maxSpeciesPerHabitatLocation = 20;
 

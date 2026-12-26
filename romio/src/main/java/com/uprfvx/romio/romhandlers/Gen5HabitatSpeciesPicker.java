@@ -28,14 +28,14 @@ public class Gen5HabitatSpeciesPicker {
         this.maxSpeciesPerLocation = maxSpeciesPerLocation;
     }
 
-    public void add(Species species, int habitatType, int season, int weight) {
+    public void add(Species species, int habitatClassification, int season, int weight) {
         entryBySpecies.compute(
                 species,
                 (_, entry) -> {
                     if (entry == null) {
                         entry = new Entry(species);
                     }
-                    entry.slots[habitatType + season * Gen5Constants.habitatTypeCount] = 1;
+                    entry.slots[habitatClassification + season * Gen5Constants.habitatClassificationCount] = 1;
                     entry.weight += weight;
                     return entry;
                 });

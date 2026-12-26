@@ -942,7 +942,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                     int habitatEntrySize = 28;
                     byte[] habitatEntry = new byte[10 + speciesHere.size() * habitatEntrySize];
 
-                    for (int j = 0; j < Gen5Constants.habitatTypeCount; j++) {
+                    for (int j = 0; j < Gen5Constants.habitatClassificationCount; j++) {
                         habitatEntry[j] = (byte) (habitatEncountersVaryWithSeason(j, speciesHere) ? 1 : 0);
                     }
 
@@ -1108,11 +1108,11 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         }
     }
 
-    private boolean habitatEncountersVaryWithSeason(int habitatType, Map<Species, byte[]> speciesHere) {
+    private boolean habitatEncountersVaryWithSeason(int habitatClassification, Map<Species, byte[]> speciesHere) {
         for (byte[] slots : speciesHere.values()) {
-            int habitatTypeCount = Gen5Constants.habitatTypeCount;
-            for (int i = habitatType + habitatTypeCount; i < slots.length; i += habitatTypeCount) {
-                if (slots[i] != slots[habitatType]) {
+            int habitatClassificationCount = Gen5Constants.habitatClassificationCount;
+            for (int i = habitatClassification + habitatClassificationCount; i < slots.length; i += habitatClassificationCount) {
+                if (slots[i] != slots[habitatClassification]) {
                     return true;
                 }
             }
