@@ -92,6 +92,16 @@ public class Gen5Constants {
 
     public static final int[] habitatClassificationOfEachType = { 0, 0, 0, 1, 1, 2, 2 };
 
+    public static final int[][] encounterRatesByType = {
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 60, 30, 5, 4, 1 },
+            { 60, 30, 5, 4, 1 },
+            { 40, 40, 15, 4, 1 },
+            { 40, 40, 15, 4, 1 },
+    };
+
     public static final int bw2Route4AreaIndex = 40, bw2VictoryRoadAreaIndex = 76, bw2ReversalMountainAreaIndex = 73;
 
     public static final int b2Route4EncounterFile = 104, b2VRExclusiveRoom1 = 71, b2VRExclusiveRoom2 = 73,

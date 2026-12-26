@@ -1096,10 +1096,12 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         for (int i = 0; i < 7; i++) {
             int rate = entry[startOffset + i] & 0xFF;
             if (rate != 0) {
+                int[] encounterRates = Gen5Constants.encounterRatesByType[i];
+
                 for (int e = 0; e < amounts[i]; e++) {
                     Species species = pokes[((entry[startOffset + offset + e * 4] & 0xFF) + ((entry[startOffset + offset
                             + 1 + e * 4] & 0x03) << 8))];
-                    habitatSpeciesPicker.add(species, type[i], season);
+                    habitatSpeciesPicker.add(species, type[i], season, encounterRates[e]);
                 }
             }
             offset += amounts[i] * 4;

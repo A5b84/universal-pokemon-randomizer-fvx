@@ -6,6 +6,8 @@ import com.uprfvx.romio.gamedata.Species;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -15,7 +17,7 @@ public class Gen5HabitatSpeciesPicker {
 
     private final int maxSpeciesPerHabitat;
     private final int maxSpeciesPerLocation;
-    private final Map<Species, Entry> entryBySpecies = new TreeMap<>();
+    private final Map<Species, Entry> entryBySpecies = new HashMap<>();
 
     public Gen5HabitatSpeciesPicker() {
         this(Gen5Constants.maxSpeciesPerHabitat, Gen5Constants.maxSpeciesPerHabitatLocation);
@@ -26,14 +28,15 @@ public class Gen5HabitatSpeciesPicker {
         this.maxSpeciesPerLocation = maxSpeciesPerLocation;
     }
 
-    public void add(Species species, int habitatType, int season) {
+    public void add(Species species, int habitatType, int season, int weight) {
         entryBySpecies.compute(
                 species,
                 (_, entry) -> {
                     if (entry == null) {
-                        entry = new Entry(species, new byte[Gen5Constants.locationsPerHabitat]);
+                        entry = new Entry(species);
                     }
                     entry.slots[habitatType + season * Gen5Constants.habitatTypeCount] = 1;
+                    entry.weight += weight;
                     return entry;
                 });
     }
@@ -79,10 +82,27 @@ public class Gen5HabitatSpeciesPicker {
             }
         }
 
+        for (List<Entry> entries : entriesByLocation) {
+            entries.sort(Entry.COMPARATOR);
+        }
+
         return entriesByLocation;
     }
 
-    private record Entry(Species species, byte[] slots) {}
+    private static class Entry {
+        public static final Comparator<Entry> COMPARATOR =
+                Comparator.<Entry>comparingInt(entry -> entry.weight)
+                        .reversed()
+                        .thenComparing(entry -> entry.species);
+
+        private final Species species;
+        private final byte[] slots = new byte[Gen5Constants.locationsPerHabitat];
+        private int weight;
+
+        public Entry(Species species) {
+            this.species = species;
+        }
+    }
 
     private class SlotBySpeciesBuilder {
         private final Map<Species, byte[]> slotsBySpecies = new TreeMap<>();

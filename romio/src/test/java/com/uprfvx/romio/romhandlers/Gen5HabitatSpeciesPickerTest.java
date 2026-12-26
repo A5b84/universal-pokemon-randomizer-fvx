@@ -1,14 +1,13 @@
 package com.uprfvx.romio.romhandlers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.uprfvx.romio.gamedata.Species;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class Gen5HabitatSpeciesPickerTest {
 
@@ -23,119 +22,82 @@ public class Gen5HabitatSpeciesPickerTest {
 
     @Test
     public void respectsMaxSpeciesPerHabitat() {
-        int maxSpeciesPerHabitat = 2;
-        Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(maxSpeciesPerHabitat, 20);
-        picker.add(SPECIES[0], 0, 0);
-        picker.add(SPECIES[1], 0, 0);
-        picker.add(SPECIES[2], 0, 0);
+        Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(2, 20);
+        picker.add(SPECIES[0], 0, 0, 2);
+        picker.add(SPECIES[1], 0, 0, 1);
+        picker.add(SPECIES[2], 0, 0, 2);
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        assertEquals(
-                maxSpeciesPerHabitat,
-                slotsBySpecies.size(),
-                () -> slotsBySpecies + " should contain " + maxSpeciesPerHabitat + " entries");
+        assertEquals(Set.of(SPECIES[0], SPECIES[2]), slotsBySpecies.keySet());
     }
 
     @Test
     public void respectsMaxSpeciesPerLocation() {
-        int maxSpeciesPerLocation = 2;
-        Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, maxSpeciesPerLocation);
-
-        List<Species> inputGrassSpecies = List.of(SPECIES[0], SPECIES[1], SPECIES[2]);
-        for (Species species : inputGrassSpecies) {
-            picker.add(species, 0, 0);
-        }
-
-        picker.add(SPECIES[3], 1, 0);
-
+        Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, 2);
+        picker.add(SPECIES[0], 0, 0, 3);
+        picker.add(SPECIES[1], 0, 0, 2);
+        picker.add(SPECIES[2], 0, 0, 3);
+        picker.add(SPECIES[3], 1, 0, 1);
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        long pickedGrassSpeciesCount =
-                inputGrassSpecies.stream().filter(slotsBySpecies::containsKey).count();
-        assertEquals(
-                maxSpeciesPerLocation,
-                pickedGrassSpeciesCount,
-                () ->
-                        slotsBySpecies
-                                + " should contain "
-                                + maxSpeciesPerLocation
-                                + " tall grass species");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[3]),
-                () -> slotsBySpecies + " should contain the non-tall-grass species");
+        assertEquals(Set.of(SPECIES[0], SPECIES[2], SPECIES[3]), slotsBySpecies.keySet());
     }
 
     @Test
     public void respectsMaxSpeciesPeHabitatTypeWithMultiHabitatTypeSpecies() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, 2);
 
-        picker.add(SPECIES[0], 0, 0);
-        picker.add(SPECIES[0], 1, 0);
-        picker.add(SPECIES[0], 2, 0);
+        picker.add(SPECIES[0], 0, 0, 1);
+        picker.add(SPECIES[0], 1, 0, 1);
+        picker.add(SPECIES[0], 2, 0, 1);
 
-        picker.add(SPECIES[1], 0, 0);
-        picker.add(SPECIES[1], 1, 0);
+        picker.add(SPECIES[1], 0, 0, 2);
+        picker.add(SPECIES[1], 1, 0, 2);
 
-        picker.add(SPECIES[2], 0, 0);
-        picker.add(SPECIES[2], 2, 0);
-
-        picker.add(SPECIES[3], 1, 0);
-        picker.add(SPECIES[3], 2, 0);
+        picker.add(SPECIES[2], 0, 0, 2);
+        picker.add(SPECIES[2], 2, 0, 2);
 
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        assertEquals(
-                2,
-                slotsBySpecies.size(),
-                () -> slotsBySpecies + " should contain only two species");
+        assertEquals(Set.of(SPECIES[1], SPECIES[2]), slotsBySpecies.keySet());
     }
 
     @Test
     public void picksAtLeastOneSpeciesPerHabitatType() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(3, 20);
-        picker.add(SPECIES[0], 0, 0);
-        picker.add(SPECIES[1], 0, 0);
-        picker.add(SPECIES[2], 0, 0);
-        picker.add(SPECIES[3], 1, 0);
-        picker.add(SPECIES[4], 2, 0);
+        picker.add(SPECIES[0], 0, 0, 2);
+        picker.add(SPECIES[1], 0, 0, 3);
+        picker.add(SPECIES[2], 0, 0, 2);
+        picker.add(SPECIES[3], 1, 0, 1);
+        picker.add(SPECIES[4], 2, 0, 1);
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[0])
-                        || slotsBySpecies.containsKey(SPECIES[1])
-                        || slotsBySpecies.containsKey(SPECIES[2]),
-                () -> slotsBySpecies + " should contain a tall gass species");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[3]),
-                () -> slotsBySpecies + " should contain the surfing species");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[4]),
-                () -> slotsBySpecies + " should contain the fishing species");
+        assertEquals(Set.of(SPECIES[1], SPECIES[3], SPECIES[4]), slotsBySpecies.keySet());
     }
 
     @Test
     public void picksAtLeastOneSpeciesPerSeason() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(4, 20);
-        picker.add(SPECIES[0], 0, 0);
-        picker.add(SPECIES[1], 0, 0);
-        picker.add(SPECIES[2], 0, 1);
-        picker.add(SPECIES[3], 0, 2);
-        picker.add(SPECIES[4], 0, 3);
+        picker.add(SPECIES[0], 0, 0, 2);
+        picker.add(SPECIES[1], 0, 0, 3);
+        picker.add(SPECIES[2], 0, 1, 1);
+        picker.add(SPECIES[3], 0, 2, 1);
+        picker.add(SPECIES[4], 0, 3, 1);
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[0]) || slotsBySpecies.containsKey(SPECIES[1]),
-                () -> slotsBySpecies + " should contain a species for season 0");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[2]),
-                () -> slotsBySpecies + " should contain a species for season 1");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[3]),
-                () -> slotsBySpecies + " should contain a species for season 2");
-        assertTrue(
-                slotsBySpecies.containsKey(SPECIES[4]),
-                () -> slotsBySpecies + " should contain a species for season 3");
+        assertEquals(
+                Set.of(SPECIES[1], SPECIES[2], SPECIES[3], SPECIES[4]), slotsBySpecies.keySet());
+    }
+
+    @Test
+    public void prefersSpeciesWithGreaterWeight() {
+        Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(1, 20);
+        picker.add(SPECIES[0], 0, 0, 1);
+        picker.add(SPECIES[1], 0, 0, 2);
+        picker.add(SPECIES[2], 0, 0, 1);
+        Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
+        assertEquals(Set.of(SPECIES[1]), slotsBySpecies.keySet());
     }
 
     @Test
     public void returnsNothingWhenEmpty() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, 20);
         Map<Species, byte[]> slotsBySpecies = picker.getSlotsBySpecies();
-        assertEquals(0, slotsBySpecies.size(), () -> slotsBySpecies + " should be empty");
+        assertEquals(Set.of(), slotsBySpecies.keySet());
     }
 }
